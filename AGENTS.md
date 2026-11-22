@@ -2,16 +2,18 @@
 
 prefer uv. no global python available. prefer fd for ignore-respecting listing. coreutils for windows avaiable. git bash available.
 sudo for windows available. UAC prompt has been turned off, no manual approval needed.
-prefer cloning repo for inspecting source. temp clone go `$TEMP`, not `~\repos\`.
-if cwd is `$HOME`, or any other directory that doesn't looks like a repo or project folder, create a new dir under `$HOME\playground\` and save your progress.
+prefer cloning repo for inspecting source. temp clone go tempdir, not `~/repos/`.
+if cwd is home, or any other directory that doesn't looks like a repo or project folder, create a new dir under `~/playground/` and save your progress.
 
 ## Coding
 
 - Commit after each small patch; keep commits small.
 - Prefer Rust for utilities.
+- No test for static ensured behavior.
 
 ## Computer use
 
+Note: following is windows only or needs wsl-windows interop.
 - Preferred way: `uv run --with pywinauto python -X utf8`, and browse mcp for brave browser.
 - output only relevant candidate controls. Avoid whole-tree dumps (e.g. `print_control_identifiers(depth=5)`, broad `descendants()`).
 - scripting: Compress output to save context.

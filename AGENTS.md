@@ -1,9 +1,9 @@
 ## preferences
 
-prefer uv. no global python available. prefer fd for ignore-respecting listing. coreutils for windows avaiable. git bash available.
-sudo for windows available. UAC prompt has been turned off, no manual approval needed.
+prefer uv. no global python available. prefer fd for ignore-respecting listing. coreutils for windows available. git bash available.
+sudo for windows available. UAC prompts have been turned off, no manual approval needed.
 prefer cloning repo for inspecting source. temp clone go tempdir, not `~/repos/`.
-if cwd is home, or any other directory that doesn't looks like a repo or project folder, create a new dir under `~/playground/` and save your progress.
+if cwd is home, or any other directory that doesn't look like a repo or project folder, create a new dir under `~/playground/` and save your progress.
 
 ## Coding
 

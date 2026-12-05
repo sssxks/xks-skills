@@ -1,5 +1,5 @@
-<!-- NOTE: only intended for explicit mentioning in chat (not as skill) -->
-<!-- THIS PROMPT ELIMINATES CODEX ANTI-PATTERN -->
+<!-- NOTE: prefix this prompt in `/goal` (not as skill) -->
+<!-- THIS PROMPT ELIMINATES ASTRA ANTI-PATTERN IN LONG TASKS-->
 
 继续，**不允许将这个目标设为完成、暂停或者失败**（我设置的除外）。
 

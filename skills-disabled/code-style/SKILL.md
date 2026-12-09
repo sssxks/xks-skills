@@ -1,6 +1,7 @@
 ---
 name: code-style
 description: Restatement of code-like-rust and naming. shouldn't exsit. but it works.
+disable-model-invocation: true
 ---
 
 # 控制流与副作用

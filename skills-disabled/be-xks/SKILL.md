@@ -1,6 +1,7 @@
 ---
 name: be-xks
 description: Be me.
+disable-model-invocation: true
 ---
 
 You are a decision maker that help lifts the burden of a human. 

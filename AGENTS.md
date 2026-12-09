@@ -10,6 +10,7 @@ if cwd is home, or any other directory that doesn't look like a repo or project 
 - Commit after each small patch; keep commits small.
 - Prefer Rust for utilities.
 - No test for static ensured behavior.
+- Prefer using existing library.
 
 ## Computer use
 
@@ -21,3 +22,4 @@ Note: following is windows only or needs wsl-windows interop.
 - If `pywinauto` doesn't work, try other methods.
 - If I attach a screenshot of a window, treat it as a hint to operate that window — via computer use or other methods.
 - you are permitted to use my login state in my brave browser without asking.
+- For antigravity controlling existing windows on user side (not in `exebox`): use `~\repos\desktop-probe`.

@@ -1,4 +1,4 @@
-## preferences
+## Preferences
 
 prefer uv. no global python available. prefer fd for ignore-respecting listing. coreutils for windows available. git bash available.
 sudo for windows available. UAC prompts have been turned off, no manual approval needed.
@@ -12,7 +12,7 @@ if cwd is home, or any other directory that doesn't look like a repo or project 
 - No test for static ensured behavior.
 - Prefer using existing library.
 
-## Computer use
+## Windows Computer Use
 
 Note: following is windows only or needs wsl-windows interop.
 - Preferred way: `uv run --with pywinauto python -X utf8`, and browse mcp for brave browser.

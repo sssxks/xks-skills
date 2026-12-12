@@ -1,3 +1,5 @@
+<!-- for legacy 6, 6.2 astra. probably not useful in the future -->
+
 ## Principle
 
 no "evidence for a potential A, but it cannot prove A."-style of thinking and writing. 

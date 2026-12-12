@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Button Shake Kinematics</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+    :root {
+      --bg-stage: #f4f4f5;
+      --bg-panel: #ffffff;
+      --fg-primary: #18181b;
+      --fg-secondary: #52525b;
+      --fg-muted: #71717a;
+      --accent-error: #dc2626;
+      --track-bg: #e4e4e7;
+      --thumb-bg: #18181b;
+      --ring-focus: rgba(24, 24, 27, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-panel);
+      color: var(--fg-primary);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* Custom Range Input */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 24px;
+      background: transparent;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    input[type="range"]:focus {
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 4px;
+      background: var(--track-bg);
+      border-radius: 9999px;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--thumb-bg);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      margin-top: -6px;
+      transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 120ms ease;
+    }
+
+    input[type="range"]:hover::-webkit-slider-thumb {
+      transform: scale(1.12);
+    }
+
+    input[type="range"]:focus-visible::-webkit-slider-thumb {
+      box-shadow: 0 0 0 4px var(--ring-focus);
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 4px;
+      background: var(--track-bg);
+      border-radius: 9999px;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--thumb-bg);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Custom Scrollbar */
+    .code-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    .code-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .code-scroll::-webkit-scrollbar-thumb {
+      background: rgba(113, 113, 122, 0.32);
+      border-radius: 9999px;
+    }
+
+    .code-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(113, 113, 122, 0.55);
+    }
+
+    /* Animated Custom Tooltip */
+    .has-tip {
+      position: relative;
+    }
+
+    .has-tip .tip-bubble {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%) translateY(4px) scale(0.96);
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+      background: #18181b;
+      color: #fafafa;
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 1.2;
+      padding: 5px 9px;
+      border-radius: 6px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+      transition: opacity 150ms cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 30;
+    }
+
+    .has-tip .tip-bubble.tip-right {
+      left: auto;
+      right: 0;
+      transform: translateY(4px) scale(0.96);
+    }
+
+    .has-tip:hover .tip-bubble,
+    .has-tip:focus-visible .tip-bubble {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    .has-tip:hover .tip-bubble.tip-right,
+    .has-tip:focus-visible .tip-bubble.tip-right {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Target Demo Button */
+    #demoButton {
+      will-change: transform, opacity;
+      transform-origin: 50% 50%;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    #demoButton.origin-bottom {
+      transform-origin: 50% 85%;
+    }
+
+    #demoButton.flash-error {
+      border-color: #dc2626 !important;
+      box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.16) !important;
+    }
+
+    #demoButton.variant-solid.flash-error {
+      background-color: #dc2626 !important;
+      color: #ffffff !important;
+    }
+
+    #demoButton.variant-outline.flash-error {
+      color: #dc2626 !important;
+      background-color: #fef2f2 !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+
+  <!-- Left / Top Interactive Stage -->
+  <main class="flex-1 bg-[#f4f4f5] flex flex-col justify-between min-h-[380px] lg:min-h-screen p-6 sm:p-10 relative">
+    <!-- Top Bar: Button Appearance & Playback Toggles -->
+    <div class="flex items-center justify-between gap-3">
+      <div class="inline-flex items-center bg-zinc-200/75 p-1 rounded-lg" role="group" aria-label="Button style">
+        <button type="button" data-variant="solid" class="variant-btn px-3 py-1.5 text-xs font-medium rounded-md transition-colors bg-white text-zinc-900 shadow-sm">
+          Solid
+        </button>
+        <button type="button" data-variant="outline" class="variant-btn px-3 py-1.5 text-xs font-medium rounded-md transition-colors text-zinc-600 hover:text-zinc-900">
+          Outline
+        </button>
+        <button type="button" data-variant="danger" class="variant-btn px-3 py-1.5 text-xs font-medium rounded-md transition-colors text-zinc-600 hover:text-zinc-900">
+          Danger
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button id="hoverToggleBtn" type="button" aria-pressed="false" class="has-tip h-9 w-9 inline-flex items-center justify-center rounded-lg bg-white/80 text-zinc-600 hover:text-zinc-900 hover:bg-white transition-colors">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 4l7.07 17 2.51-7.39L21 11.07z"/>
+          </svg>
+          <span class="tip-bubble">Shake on pointer enter</span>
+        </button>
+
+        <button id="loopToggleBtn" type="button" aria-pressed="false" class="has-tip h-9 w-9 inline-flex items-center justify-center rounded-lg bg-white/80 text-zinc-600 hover:text-zinc-900 hover:bg-white transition-colors">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 2l4 4-4 4"/>
+            <path d="M3 11v-1a4 4 0 0 1 4-4h14"/>
+            <path d="M7 22l-4-4 4-4"/>
+            <path d="M21 13v1a4 4 0 0 1-4 4H3"/>
+          </svg>
+          <span class="tip-bubble">Auto-repeat every 1.4s</span>
+        </button>
+
+        <button id="reducedMotionBtn" type="button" aria-pressed="false" class="has-tip h-9 w-9 inline-flex items-center justify-center rounded-lg bg-white/80 text-zinc-600 hover:text-zinc-900 hover:bg-white transition-colors">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M4.93 4.93l14.14 14.14"/>
+          </svg>
+          <span class="tip-bubble tip-right">Simulate prefers-reduced-motion</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Center Stage: Target Button -->
+    <div class="my-auto py-12 flex flex-col items-center justify-center gap-6">
+      <button
+        id="demoButton"
+        type="button"
+        class="variant-solid inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl text-sm font-medium bg-zinc-900 text-white border border-zinc-900 shadow-sm hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-zinc-900/15 cursor-pointer"
+      >
+        <svg id="demoBtnIcon" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        <span id="demoBtnLabel">Verify Passkey</span>
+      </button>
+
+      <div class="flex items-center gap-3">
+        <button
+          id="triggerBtn"
+          type="button"
+          class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white/90 text-zinc-700 hover:bg-white hover:text-zinc-950 transition-colors shadow-sm"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+          <span>Trigger Shake</span>
+          <kbd class="ml-1 px-1.5 py-0.5 text-[10px] font-mono-code bg-zinc-100 text-zinc-500 rounded">Space</kbd>
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Stage: Real-Time Displacement Curve -->
+    <div class="w-full max-w-xl mx-auto">
+      <div class="flex items-center justify-between text-xs text-zinc-500 mb-2 px-0.5">
+        <span id="curveAxisLabel" class="font-medium text-zinc-600">Displacement x(t)</span>
+        <span id="telemetryReadout" class="font-mono-code text-[11px] text-zinc-500">±10px / 420ms</span>
+      </div>
+      <div class="relative h-20 w-full">
+        <canvas id="waveformCanvas" class="w-full h-full block"></canvas>
+      </div>
+    </div>
+  </main>
+
+  <!-- Right / Bottom Control & Export Column -->
+  <aside class="w-full lg:w-[430px] xl:w-[460px] bg-white p-6 sm:p-8 flex flex-col justify-between gap-8">
+    <div class="space-y-7">
+      <!-- Motion Preset Selector -->
+      <div>
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Kinematics</span>
+          <button id="resetBtn" type="button" class="has-tip text-xs font-medium text-zinc-500 hover:text-zinc-900 transition-colors">
+            Reset
+            <span class="tip-bubble tip-right">Restore preset defaults</span>
+          </button>
+        </div>
+        <div class="grid grid-cols-4 gap-1.5 bg-zinc-100 p-1 rounded-xl" role="group" aria-label="Shake preset">
+          <button type="button" data-preset="reject" class="preset-btn py-2 px-2 text-xs font-medium rounded-lg transition-all bg-white text-zinc-900 shadow-sm">
+            Reject
+          </button>
+          <button type="button" data-preset="jolt" class="preset-btn py-2 px-2 text-xs font-medium rounded-lg transition-all text-zinc-600 hover:text-zinc-900">
+            Jolt
+          </button>
+          <button type="button" data-preset="attention" class="preset-btn py-2 px-2 text-xs font-medium rounded-lg transition-all text-zinc-600 hover:text-zinc-900">
+            Wiggle
+          </button>
+          <button type="button" data-preset="spring" class="preset-btn py-2 px-2 text-xs font-medium rounded-lg transition-all text-zinc-600 hover:text-zinc-900">
+            Spring
+          </button>
+        </div>
+      </div>
+
+      <!-- Parameter Sliders -->
+      <div class="space-y-5">
+        <div>
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <label for="amplitudeSlider" class="font-medium text-zinc-700">Amplitude</label>
+            <span id="amplitudeValue" class="font-mono-code text-zinc-500">10px</span>
+          </div>
+          <input id="amplitudeSlider" type="range" min="2" max="32" step="1" value="10" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <label for="durationSlider" class="font-medium text-zinc-700">Duration</label>
+            <span id="durationValue" class="font-mono-code text-zinc-500">420ms</span>
+          </div>
+          <input id="durationSlider" type="range" min="160" max="1000" step="10" value="420" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <label for="cyclesSlider" class="font-medium text-zinc-700">Oscillations</label>
+            <span id="cyclesValue" class="font-mono-code text-zinc-500">3.5</span>
+          </div>
+          <input id="cyclesSlider" type="range" min="1" max="8" step="0.5" value="3.5" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <label for="dampingSlider" class="font-medium text-zinc-700">Damping</label>
+            <span id="dampingValue" class="font-mono-code text-zinc-500">0.65</span>
+          </div>
+          <input id="dampingSlider" type="range" min="0" max="1" step="0.05" value="0.65" />
+        </div>
+
+        <div class="pt-1 flex items-center justify-between">
+          <span class="text-xs font-medium text-zinc-700">Error Ring Flash</span>
+          <button
+            id="errorFlashToggle"
+            type="button"
+            role="switch"
+            aria-checked="true"
+            class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full bg-zinc-900 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/20"
+          >
+            <span id="errorFlashKnob" class="pointer-events-none inline-block h-4 w-4 translate-x-4 transform rounded-full bg-white shadow-sm transition-transform duration-150 mt-0.5 ml-0.5"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Code Output -->
+    <div class="flex flex-col gap-2.5">
+      <div class="flex items-center justify-between">
+        <div class="inline-flex items-center bg-zinc-100 p-0.5 rounded-lg" role="group" aria-label="Code output format">
+          <button type="button" data-format="css" class="format-btn px-2.5 py-1 text-xs font-medium rounded-md bg-white text-zinc-900 shadow-sm transition-colors">
+            CSS
+          </button>
+          <button type="button" data-format="waapi" class="format-btn px-2.5 py-1 text-xs font-medium rounded-md text-zinc-500 hover:text-zinc-900 transition-colors">
+            Web Animations
+          </button>
+        </div>
+
+        <button
+          id="copyCodeBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 transition-colors"
+        >
+          <svg id="copyIcon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          <span id="copyBtnText">Copy</span>
+        </button>
+      </div>
+
+      <pre class="code-scroll bg-zinc-950 text-zinc-100 rounded-xl p-4 text-[11px] leading-relaxed font-mono-code overflow-x-auto max-h-60 m-0"><code id="codeOutput"></code></pre>
+    </div>
+  </aside>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const PRESET_DEFAULTS = {
+        reject: {
+          amplitude: 10,
+          duration: 420,
+          cycles: 3.5,
+          damping: 0.65,
+          errorFlash: true,
+          label: 'Verify Passkey',
+          axisLabel: 'Displacement x(t)',
+          unit: 'px'
+        },
+        jolt: {
+          amplitude: 8,
+          duration: 340,
+          cycles: 4,
+          damping: 0.5,
+          errorFlash: false,
+          label: 'Delete Workspace',
+          axisLabel: '2D Impulse x(t)',
+          unit: 'px'
+        },
+        attention: {
+          amplitude: 9,
+          duration: 560,
+          cycles: 3,
+          damping: 0.55,
+          errorFlash: false,
+          label: '3 Unread Alerts',
+          axisLabel: 'Rotation θ(t)',
+          unit: 'deg'
+        },
+        spring: {
+          amplitude: 16,
+          duration: 620,
+          cycles: 4.5,
+          damping: 0.78,
+          errorFlash: false,
+          label: 'Submit Order',
+          axisLabel: 'Underdamped x(t)',
+          unit: 'px'
+        }
+      };
+
+      const ICONS = {
+        reject: '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+        jolt: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+        attention: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+        spring: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>'
+      };
+
+      const state = {
+        preset: 'reject',
+        variant: 'solid',
+        amplitude: 10,
+        duration: 420,
+        cycles: 3.5,
+        damping: 0.65,
+        errorFlash: true,
+        hoverTrigger: false,
+        autoLoop: false,
+        reducedMotion: false,
+        codeFormat: 'css'
+      };
+
+      let activeAnimation = null;
+      let flashTimeoutId = null;
+      let loopIntervalId = null;
+      let playheadRafId = null;
+      let animStartTime = 0;
+
+      // DOM Elements
+      const demoButton = document.getElementById('demoButton');
+      const demoBtnIcon = document.getElementById('demoBtnIcon');
+      const demoBtnLabel = document.getElementById('demoBtnLabel');
+      const triggerBtn = document.getElementById('triggerBtn');
+      const resetBtn = document.getElementById('resetBtn');
+
+      const hoverToggleBtn = document.getElementById('hoverToggleBtn');
+      const loopToggleBtn = document.getElementById('loopToggleBtn');
+      const reducedMotionBtn = document.getElementById('reducedMotionBtn');
+      const errorFlashToggle = document.getElementById('errorFlashToggle');
+      const errorFlashKnob = document.getElementById('errorFlashKnob');
+
+      const amplitudeSlider = document.getElementById('amplitudeSlider');
+      const durationSlider = document.getElementById('durationSlider');
+      const cyclesSlider = document.getElementById('cyclesSlider');
+      const dampingSlider = document.getElementById('dampingSlider');
+
+      const amplitudeValue = document.getElementById('amplitudeValue');
+      const durationValue = document.getElementById('durationValue');
+      const cyclesValue = document.getElementById('cyclesValue');
+      const dampingValue = document.getElementById('dampingValue');
+
+      const curveAxisLabel = document.getElementById('curveAxisLabel');
+      const telemetryReadout = document.getElementById('telemetryReadout');
+      const waveformCanvas = document.getElementById('waveformCanvas');
+      const codeOutput = document.getElementById('codeOutput');
+      const copyCodeBtn = document.getElementById('copyCodeBtn');
+      const copyBtnText = document.getElementById('copyBtnText');
+
+      const presetBtns = Array.from(document.querySelectorAll('.preset-btn'));
+      const variantBtns = Array.from(document.querySelectorAll('.variant-btn'));
+      const formatBtns = Array.from(document.querySelectorAll('.format-btn'));
+
+      function round2(n) {
+        return Math.round(n * 100) / 100;
+      }
+
+      // Compute discrete turning-point keyframes shared across WAAPI, canvas, and CSS output
+      function buildKeyframes() {
+        if (state.reducedMotion) {
+          return [
+            { offset: 0, x: 0, y: 0, rot: 0, scale: 1, opacity: 1 },
+            { offset: 0.35, x: 0, y: 0, rot: 0, scale: 1, opacity: 0.62 },
+            { offset: 0.7, x: 0, y: 0, rot: 0, scale: 1, opacity: 0.88 },
+            { offset: 1, x: 0, y: 0, rot: 0, scale: 1, opacity: 1 }
+          ];
+        }
+
+        const halfSteps = Math.max(2, Math.round(state.cycles * 2));
+        const frames = [];
+
+        for (let i = 0; i <= halfSteps; i++) {
+          const t = i / halfSteps;
+          if (i === 0 || i === halfSteps) {
+            frames.push({ offset: round2(t), x: 0, y: 0, rot: 0, scale: 1, opacity: 1 });
+            continue;
+          }
+
+          // Anchor initial peak (i = 1) at exact requested amplitude (tDecay = 0 -> decay = 1)
+          const tDecay = (i - 1) / Math.max(1, halfSteps - 1);
+          const decay = Math.exp(-state.damping * 2.8 * tDecay) * (1 - 0.14 * tDecay);
+          const dir = i % 2 === 1 ? -1 : 1;
+
+          let x = 0;
+          let y = 0;
+          let rot = 0;
+          let scale = 1;
+
+          if (state.preset === 'reject') {
+            x = round2(dir * state.amplitude * decay);
+          } else if (state.preset === 'jolt') {
+            const yDir = i % 3 === 1 ? -1 : 0.65;
+            x = round2(dir * state.amplitude * decay);
+            y = round2(yDir * state.amplitude * 0.42 * decay);
+            rot = round2(dir * state.amplitude * 0.22 * decay);
+            scale = i === 1 ? 0.97 : 1;
+          } else if (state.preset === 'attention') {
+            rot = round2(dir * state.amplitude * decay);
+            y = i <= 2 ? -1.5 : 0;
+            scale = i <= 2 ? 1.03 : 1;
+          } else if (state.preset === 'spring') {
+            const springDecay = Math.exp(-state.damping * 3.3 * tDecay) * (1 - 0.1 * tDecay);
+            x = round2(-dir * state.amplitude * springDecay);
+            rot = round2(-dir * state.amplitude * 0.12 * springDecay);
+          }
+
+          frames.push({
+            offset: round2(t),
+            x,
+            y,
+            rot,
+            scale,
+            opacity: 1
+          });
+        }
+
+        return frames;
+      }
+
+      function formatTransform(f) {
+        if (f.x === 0 && f.y === 0 && f.rot === 0 && f.scale === 1) {
+          return 'translate3d(0, 0, 0)';
+        }
+        const parts = [`translate3d(${f.x}px, ${f.y}px, 0)`];
+        if (f.rot !== 0) {
+          parts.push(`rotate(${f.rot}deg)`);
+        }
+        if (f.scale !== 1) {
+          parts.push(`scale(${f.scale})`);
+        }
+        return parts.join(' ');
+      }
+
+      function getEasingForPreset() {
+        if (state.reducedMotion) return 'ease-in-out';
+        if (state.preset === 'spring') return 'cubic-bezier(0.22, 1, 0.36, 1)';
+        return 'cubic-bezier(0.36, 0.07, 0.19, 0.97)';
+      }
+
+      function triggerShake() {
+        const frames = buildKeyframes();
+        const waapiFrames = frames.map((f) => ({
+          offset: f.offset,
+          transform: formatTransform(f),
+          opacity: f.opacity
+        }));
+
+        if (activeAnimation) {
+          activeAnimation.cancel();
+          activeAnimation = null;
+        }
+
+        demoButton.classList.toggle('origin-bottom', state.preset === 'attention');
+
+        const effectiveDuration = state.reducedMotion ? Math.min(240, state.duration) : state.duration;
+
+        activeAnimation = demoButton.animate(waapiFrames, {
+          duration: effectiveDuration,
+          easing: getEasingForPreset(),
+          fill: 'none'
+        });
+
+        if (state.errorFlash) {
+          if (flashTimeoutId) clearTimeout(flashTimeoutId);
+          demoButton.classList.add('flash-error');
+          flashTimeoutId = setTimeout(() => {
+            demoButton.classList.remove('flash-error');
+          }, Math.min(effectiveDuration, 380));
+        } else {
+          demoButton.classList.remove('flash-error');
+        }
+
+        // Start waveform playhead loop
+        if (playheadRafId) cancelAnimationFrame(playheadRafId);
+        animStartTime = performance.now();
+
+        function stepPlayhead(now) {
+          const elapsed = now - animStartTime;
+          const progress = Math.min(1, elapsed / effectiveDuration);
+          drawWaveform(progress);
+          if (progress < 1) {
+            playheadRafId = requestAnimationFrame(stepPlayhead);
+          } else {
+            playheadRafId = null;
+            drawWaveform(null);
+          }
+        }
+
+        playheadRafId = requestAnimationFrame(stepPlayhead);
+      }
+
+      // Smooth cosine interpolation across exact keyframes so waveform matches button motion 1-to-1
+      function sampleCurveAt(t) {
+        if (state.reducedMotion) return 0;
+        const frames = buildKeyframes();
+        const prop = state.preset === 'attention' ? 'rot' : 'x';
+
+        if (t <= 0) return frames[0][prop];
+        if (t >= 1) return frames[frames.length - 1][prop];
+
+        for (let i = 0; i < frames.length - 1; i++) {
+          const a = frames[i];
+          const b = frames[i + 1];
+          if (t >= a.offset && t <= b.offset) {
+            const span = b.offset - a.offset || 1;
+            const local = (t - a.offset) / span;
+            const mu = (1 - Math.cos(local * Math.PI)) / 2;
+            return a[prop] * (1 - mu) + b[prop] * mu;
+          }
+        }
+        return 0;
+      }
+
+      function drawWaveform(playheadProgress) {
+        const rect = waveformCanvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        const targetW = Math.round(rect.width * dpr);
+        const targetH = Math.round(rect.height * dpr);
+        if (waveformCanvas.width !== targetW || waveformCanvas.height !== targetH) {
+          waveformCanvas.width = targetW;
+          waveformCanvas.height = targetH;
+        }
+
+        const ctx = waveformCanvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        const w = rect.width;
+        const h = rect.height;
+        const midY = h / 2;
+        const padX = 8;
+        const plotW = w - padX * 2;
+        const maxRange = Math.max(16, state.amplitude * 1.15);
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Zero equilibrium line
+        ctx.beginPath();
+        ctx.strokeStyle = 'rgba(161, 161, 170, 0.35)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.moveTo(padX, midY);
+        ctx.lineTo(w - padX, midY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Damped oscillation path
+        ctx.beginPath();
+        const samples = 180;
+        for (let i = 0; i <= samples; i++) {
+          const t = i / samples;
+          const val = sampleCurveAt(t);
+          const px = padX + t * plotW;
+          const py = midY - (val / maxRange) * (midY - 8);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+
+        ctx.strokeStyle = state.errorFlash ? '#dc2626' : '#18181b';
+        ctx.lineWidth = 1.75;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        // Active playhead indicator
+        if (typeof playheadProgress === 'number') {
+          const val = sampleCurveAt(playheadProgress);
+          const px = padX + playheadProgress * plotW;
+          const py = midY - (val / maxRange) * (midY - 8);
+
+          ctx.beginPath();
+          ctx.arc(px, py, 4, 0, Math.PI * 2);
+          ctx.fillStyle = state.errorFlash ? '#dc2626' : '#18181b';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      function generateCodeSnippet() {
+        const frames = buildKeyframes();
+        const easing = getEasingForPreset();
+        const originLine = state.preset === 'attention' ? '\n  transform-origin: 50% 85%;' : '';
+
+        if (state.codeFormat === 'css') {
+          const keyframeLines = [];
+          const startEndPct = [];
+          const middleLines = [];
+
+          frames.forEach((f) => {
+            const pct = `${round2(f.offset * 100)}%`;
+            if (f.offset === 0 || f.offset === 1) {
+              startEndPct.push(pct);
+            } else {
+              const opLine = f.opacity !== 1 ? ` opacity: ${f.opacity};` : '';
+              middleLines.push(`  ${pct} { transform: ${formatTransform(f)};${opLine} }`);
+            }
+          });
+
+          keyframeLines.push(`  ${startEndPct.join(', ')} { transform: translate3d(0, 0, 0); }`);
+          middleLines.forEach((l) => keyframeLines.push(l));
+
+          return [
+            `@keyframes button-shake {`,
+            keyframeLines.join('\n'),
+            `}`,
+            ``,
+            `.is-shaking {`,
+            `  animation: button-shake ${state.duration}ms`,
+            `    ${easing} both;${originLine}`,
+            `  will-change: transform;`,
+            `}`,
+            ``,
+            `@media (prefers-reduced-motion: reduce) {`,
+            `  .is-shaking { animation: none; }`,
+            `}`
+          ].join('\n');
+        }
+
+        // Web Animations API output
+        const jsFrames = frames.map((f) => {
+          const props = [`offset: ${f.offset}`, `transform: '${formatTransform(f)}'`];
+          if (f.opacity !== 1) props.push(`opacity: ${f.opacity}`);
+          return `    { ${props.join(', ')} }`;
+        });
+
+        return [
+          `function shakeButton(button) {`,
+          `  const reduced = window.matchMedia(`,
+          `    '(prefers-reduced-motion: reduce)'`,
+          `  ).matches;`,
+          `  if (reduced) {`,
+          `    return button.animate(`,
+          `      [{ opacity: 1 }, { opacity: 0.65 }, { opacity: 1 }],`,
+          `      { duration: 220, easing: 'ease-in-out' }`,
+          `    );`,
+          `  }`,
+          `  return button.animate([`,
+          jsFrames.join(',\n'),
+          `  ], {`,
+          `    duration: ${state.duration},`,
+          `    easing: '${easing}'`,
+          `  });`,
+          `}`
+        ].join('\n');
+      }
+
+      function applyButtonVariant() {
+        demoButton.classList.remove(
+          'variant-solid', 'variant-outline', 'variant-danger',
+          'bg-zinc-900', 'text-white', 'border-zinc-900', 'hover:bg-zinc-800',
+          'bg-white', 'text-zinc-900', 'border-zinc-300', 'hover:bg-zinc-50',
+          'bg-red-600', 'border-red-600', 'hover:bg-red-700'
+        );
+
+        if (state.variant === 'solid') {
+          demoButton.classList.add('variant-solid', 'bg-zinc-900', 'text-white', 'border-zinc-900', 'hover:bg-zinc-800');
+        } else if (state.variant === 'outline') {
+          demoButton.classList.add('variant-outline', 'bg-white', 'text-zinc-900', 'border-zinc-300', 'hover:bg-zinc-50');
+        } else if (state.variant === 'danger') {
+          demoButton.classList.add('variant-danger', 'bg-red-600', 'text-white', 'border-red-600', 'hover:bg-red-700');
+        }
+
+        variantBtns.forEach((btn) => {
+          const active = btn.dataset.variant === state.variant;
+          btn.className = active
+            ? 'variant-btn px-3 py-1.5 text-xs font-medium rounded-md transition-colors bg-white text-zinc-900 shadow-sm'
+            : 'variant-btn px-3 py-1.5 text-xs font-medium rounded-md transition-colors text-zinc-600 hover:text-zinc-900';
+        });
+      }
+
+      function syncUI() {
+        const meta = PRESET_DEFAULTS[state.preset];
+        const unit = meta.unit;
+
+        amplitudeSlider.value = String(state.amplitude);
+        durationSlider.value = String(state.duration);
+        cyclesSlider.value = String(state.cycles);
+        dampingSlider.value = String(state.damping);
+
+        amplitudeValue.textContent = `${state.amplitude}${unit}`;
+        durationValue.textContent = `${state.duration}ms`;
+        cyclesValue.textContent = String(state.cycles);
+        dampingValue.textContent = state.damping.toFixed(2);
+
+        demoBtnLabel.textContent = meta.label;
+        demoBtnIcon.innerHTML = ICONS[state.preset];
+        curveAxisLabel.textContent = state.reducedMotion ? 'Reduced Motion Fallback' : meta.axisLabel;
+        telemetryReadout.textContent = state.reducedMotion
+          ? `0${unit} / ${Math.min(240, state.duration)}ms`
+          : `±${state.amplitude}${unit} / ${state.duration}ms`;
+
+        // Preset buttons
+        presetBtns.forEach((btn) => {
+          const active = btn.dataset.preset === state.preset;
+          btn.className = active
+            ? 'preset-btn py-2 px-2 text-xs font-medium rounded-lg transition-all bg-white text-zinc-900 shadow-sm'
+            : 'preset-btn py-2 px-2 text-xs font-medium rounded-lg transition-all text-zinc-600 hover:text-zinc-900';
+        });
+
+        // Format tabs
+        formatBtns.forEach((btn) => {
+          const active = btn.dataset.format === state.codeFormat;
+          btn.className = active
+            ? 'format-btn px-2.5 py-1 text-xs font-medium rounded-md bg-white text-zinc-900 shadow-sm transition-colors'
+            : 'format-btn px-2.5 py-1 text-xs font-medium rounded-md text-zinc-500 hover:text-zinc-900 transition-colors';
+        });
+
+        // Switch & icon toggles
+        errorFlashToggle.setAttribute('aria-checked', String(state.errorFlash));
+        errorFlashToggle.classList.toggle('bg-zinc-900', state.errorFlash);
+        errorFlashToggle.classList.toggle('bg-zinc-200', !state.errorFlash);
+        errorFlashKnob.classList.toggle('translate-x-4', state.errorFlash);
+        errorFlashKnob.classList.toggle('translate-x-0', !state.errorFlash);
+
+        setIconToggleState(hoverToggleBtn, state.hoverTrigger);
+        setIconToggleState(loopToggleBtn, state.autoLoop);
+        setIconToggleState(reducedMotionBtn, state.reducedMotion);
+
+        applyButtonVariant();
+        codeOutput.textContent = generateCodeSnippet();
+        if (!playheadRafId) {
+          drawWaveform(null);
+        }
+      }
+
+      function setIconToggleState(btn, active) {
+        btn.setAttribute('aria-pressed', String(active));
+        if (active) {
+          btn.classList.remove('bg-white/80', 'text-zinc-600', 'hover:bg-white', 'hover:text-zinc-900');
+          btn.classList.add('bg-zinc-900', 'text-white');
+        } else {
+          btn.classList.remove('bg-zinc-900', 'text-white');
+          btn.classList.add('bg-white/80', 'text-zinc-600', 'hover:bg-white', 'hover:text-zinc-900');
+        }
+      }
+
+      function selectPreset(presetKey) {
+        const def = PRESET_DEFAULTS[presetKey];
+        if (!def) return;
+        state.preset = presetKey;
+        state.amplitude = def.amplitude;
+        state.duration = def.duration;
+        state.cycles = def.cycles;
+        state.damping = def.damping;
+        state.errorFlash = def.errorFlash;
+        syncUI();
+        triggerShake();
+      }
+
+      // Event Listeners
+      demoButton.addEventListener('click', triggerShake);
+      triggerBtn.addEventListener('click', triggerShake);
+
+      demoButton.addEventListener('pointerenter', () => {
+        if (state.hoverTrigger) {
+          triggerShake();
+        }
+      });
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectPreset(btn.dataset.preset);
+        });
+      });
+
+      variantBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.variant = btn.dataset.variant;
+          syncUI();
+        });
+      });
+
+      formatBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.codeFormat = btn.dataset.format;
+          syncUI();
+        });
+      });
+
+      resetBtn.addEventListener('click', () => {
+        selectPreset(state.preset);
+      });
+
+      amplitudeSlider.addEventListener('input', () => {
+        state.amplitude = Number(amplitudeSlider.value);
+        syncUI();
+      });
+      amplitudeSlider.addEventListener('change', triggerShake);
+
+      durationSlider.addEventListener('input', () => {
+        state.duration = Number(durationSlider.value);
+        syncUI();
+      });
+      durationSlider.addEventListener('change', triggerShake);
+
+      cyclesSlider.addEventListener('input', () => {
+        state.cycles = Number(cyclesSlider.value);
+        syncUI();
+      });
+      cyclesSlider.addEventListener('change', triggerShake);
+
+      dampingSlider.addEventListener('input', () => {
+        state.damping = Number(dampingSlider.value);
+        syncUI();
+      });
+      dampingSlider.addEventListener('change', triggerShake);
+
+      errorFlashToggle.addEventListener('click', () => {
+        state.errorFlash = !state.errorFlash;
+        syncUI();
+        triggerShake();
+      });
+
+      hoverToggleBtn.addEventListener('click', () => {
+        state.hoverTrigger = !state.hoverTrigger;
+        syncUI();
+      });
+
+      loopToggleBtn.addEventListener('click', () => {
+        state.autoLoop = !state.autoLoop;
+        if (loopIntervalId) {
+          clearInterval(loopIntervalId);
+          loopIntervalId = null;
+        }
+        if (state.autoLoop) {
+          triggerShake();
+          loopIntervalId = setInterval(triggerShake, 1400);
+        }
+        syncUI();
+      });
+
+      reducedMotionBtn.addEventListener('click', () => {
+        state.reducedMotion = !state.reducedMotion;
+        syncUI();
+        triggerShake();
+      });
+
+      copyCodeBtn.addEventListener('click', async () => {
+        const text = codeOutput.textContent || '';
+        let copied = false;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          } catch (_err) {
+            copied = false;
+          }
+        }
+        if (!copied) {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            copied = true;
+          } catch (_err) {
+            copied = false;
+          }
+          document.body.removeChild(ta);
+        }
+        if (copied) {
+          copyBtnText.textContent = 'Copied';
+          setTimeout(() => {
+            copyBtnText.textContent = 'Copy';
+          }, 1400);
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && !e.repeat) {
+          const tag = document.activeElement ? document.activeElement.tagName : '';
+          if (tag !== 'BUTTON' && tag !== 'INPUT' && tag !== 'TEXTAREA') {
+            e.preventDefault();
+            triggerShake();
+          }
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (!playheadRafId) {
+          drawWaveform(null);
+        }
+      });
+
+      window.addEventListener('load', () => {
+        syncUI();
+      });
+
+      syncUI();
+    })();
+  </script>
+</body>
+</html>

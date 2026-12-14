@@ -24,7 +24,7 @@ description: Apply when building an functional GUI, e.g. dashboard.
 
 ## Performance & Craft
 - Eliminate layout shifts and make loading smooth.
-- target 5ms budget (~120Hz with headroom) for animation & high freq interactions (e.g. dragging, panning, zooming, typing text, etc.). no dropped or partially rendered frames.
+- target 5ms budget (>120Hz with headroom) for animation & high freq interactions (e.g. dragging, panning, zooming, typing text, etc.). no dropped or partially rendered frames.
 - Reference: https://github.com/vercel-labs/web-interface-guidelines
 
 ## Backend & Data Modeling

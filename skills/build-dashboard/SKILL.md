@@ -1,6 +1,6 @@
 ---
 name: build-dashboard
-description: Apply when building an functional GUI, e.g. dashboard.
+description: Use when building an functional GUI, e.g. dashboard, editor, ...
 ---
 
 ## Consistency & Polish

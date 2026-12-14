@@ -1,6 +1,6 @@
 ---
 name: build-visualization
-description: apply when building an visualization
+description: apply when building an visualization.
 ---
 
 1. decide: real thing v.s. simplified model. 

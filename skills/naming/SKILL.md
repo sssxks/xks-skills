@@ -1,6 +1,6 @@
 ---
 name: naming
-description: Use when introducing or reviewing naming consistency
+description: Use when introducing or reviewing naming consistency.
 ---
 
 修饰词必须承担区分作用，确实存在不同再加修饰。比如叫 Batch、Relay 就够了，不因为实现特点就叫 DenseBatch、ScopedRelay。

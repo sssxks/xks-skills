@@ -1,173 +1,24 @@
 ---
 name: code-like-rust
-description: Rust-like coding style. type system, safety, optimization best practices apply to almost all PLs!
+description: Rust-like engineering discipline across programming languages. Apply when designing, implementing, refactoring, or reviewing code.
 ---
 
-Rust-like 编码风格，不同语言灵活迁移应用下面规则。e.g. 托管安全语言不需要参考 unsafe 部分。
+根据目标语言的特性灵活应用以下原则。
 
-# 安全与类型
+## 安全与模块化
 
-## 类型安全
+- 在边界解析输入，用类型消除非法状态。
+- 围绕不变量划分模块，最小化可见性、可变性和推理所需的上下文。
+- 将 unsafe 及其安全前提封装在可独立审计的范围内，明确记录安全依据。
 
-- 解析，而非验证。将约束编码到类型中，不在业务路径中重复验证。
-  - 业务代码 & 库：调用者不得使用 `panic!`/`expect`/`unwrap`/`unsafe`。`unsafe` 仅允许在维护不变量的类型/模块内部使用，并需加上 `debug_assert!` 和安全注释。
-  - 测试 & 入口点：允许使用 `expect`/`unwrap`。
+## 类型定义与内存布局
 
-- 将错误处理推至边界层，如IO、FFI层。业务层专注有业务意义的失败模式。
-  - 避免在业务路径中出现防御性分支和无意义的兜底；使用类型系统消除不可能状态。
-  - 删除死代码、关键路径上的no-op。分支必须有真实语义。
-  - 库内部错误优先 panic。由于 rust 类型系统限制，这是可接受的。
+- 用精确的领域类型表达语义、值域、所有权和生命周期。
+- 根据访问模式和数据规模设计紧凑的内存布局，关注缓存局部性、填充和间接寻址。
+- 避免冗余存储和不必要的共享所有权，保证合理的时间与空间复杂度。
 
-- 最小化可见性。如果不变量依赖于私有字段或私有方法，则只暴露最小必要范围的访问。经验法则：如果一个类型是其字段笛卡尔积的*真子集*，则这些字段应保持私有。示例：
-  - `User` 要求至少提供 `email` 或 `phone`，因此字段应私有，并在 setter/ctor 中验证。
-  - 如果不变量仅涉及单个字段，将该字段包装为 newtype，而非私有化整个结构体。例如：使用 `Email(Box<str>)` 而非 `User { email: Box<str>, ... }`。
-  - 对于承载逻辑的类型（如 `Service`/`Manager`/`Controller` 等），字段几乎总是应为私有。
-  - 例外：DTO 及其他 named tuple 类型可保持字段公开。
+## 分配
 
-## Unsafe 使用
-
-unsafe 不具备局部性。在修改safe函数时，可能造成临近 unsafe 块的安全前提失效的范围，我们称作一个unsafe隔离单元。
-
-优先选择crate作为隔离单元。在隔离单元外的代码，我们保证任意的safe代码都不UB。
-
-下面这个例子是一个概念化的例子，展示了一个unsafe块的安全前提由库中的别的函数维护。实际不需要这么多的施法仪式。
-
-```rust
-// SAFETY:
-// Required by `ptr.add(i).read()`:
-// - `ptr` points to one allocation containing at least `len` initialized elements.
-// - `i < len`.
-// Maintained by:
-// - `Inner::new` initializes `ptr`, `len`, and `cap` consistently.
-// - `Inner::push` increments `len` only after writing the element.
-// Trusted callees:
-// - no user-provided trait methods or callbacks are used to justify memory safety.
-unsafe { ptr.add(i).read() }
-```
-
-不能写 `// SAFETY: invariant holds for this type.`。对依赖项需要分类：
-
-| 种类 | 规则 |
-| - | - |
-| 审计单元内的函数、类型和 sealed trait | 可信任。修改需要重新审计。 |
-| 下游实现：trait、回调 | 不可信。 |
-| `unsafe fn`、`unsafe trait` | 可信任。 |
-
-对于形如 `fn foo<T>(arg: T)` 的函数，优先使用 `unsafe trait`。不要标记为 `unsafe fn` 并写无意义的 `// SAFETY: invariant holds for caller supplied arg.`。
-
-## Rustdoc
-
-Rustdoc 都要写，包括 private items。如果这个类型压过内存表示，还要把语义上对应的朴素ADT定义是什么写一下。
-
-# 复杂度与优化
-
-## 复杂度契约
-
-实现数据结构或算法前考虑复杂度，避免复杂度意义上的低效实现。
-
-## 存储策略
-
-| Need | Representation |
-| - | - |
-| no storage | recompute or borrow |
-| append-only immutable payload | `bumpalo`, `Vec<T>`, arena |
-| append-only typed objects | `Vec<T>` plus ID |
-| deletion or compaction | custom arena with tracing or freelist |
-| cross-thread immutable sharing | `Arc<T>`, `Arc<[T]>`, `Arc<str>` |
-
-- 不需要存的不存，重复信息只存一份。
-  - 可以从其他字段在 O(1) 时间内重新计算出的数据，都不存。例如：可推导的长度、校验和、预计算哈希（除非profiling证明其必要）。
-  - 可以从其他存储取得的数据，优先借用，也不自己存。
-- 对于不可变变长数据
-  - 首先选用 `bumpalo` 或 nightly 分配器。
-  - 其次选用 `Box<[T]>` 和 `Box<str>`。但生命周期短时，会造成高昂的递归 Drop 和分配成本。
-  - 禁止使用 `Vec<T>` 和 `String`。
-- 对于可变变长数据
-  - 使用 `Vec<T>` 和 `String`，或者 tracing arena。
-- 对于定长数据
-  - 使用 `Vec<T>` + ID，需要删除时使用 freelist。
-- 对于引用计数
-  - 禁止使用 `Rc`。在单线程上下文中，必须通过清晰的单一所有权或借用解决共享，无法解决时重新审视架构。
-  - `Arc` 主要在异步和跨线程考虑。或者采用 message passing。
-- 保留复杂度契约需要的索引结构，但不包括只为了方便引入的。
-
-### 整数和打包
-
-- 使用 `u32` ID。若采用 `u32` ID 随对象死亡而复用的设计，已很难溢出。
-- 若值域允许，优先使用 `u8/i8`、`u16/i16`。
-- 当一个大的标量可拆分为多个不同含义且各自有界的小字段时，应手动分包。
-- 算术运算和潜在无界的数值：使用 `i64/u64`。
-
-### Enum, Option 和填充
-
-- 倾向 SoA。实现细节：避免 `Vec<field1>, Vec<field2>…` 逐字段分配。由于这些 Vec 总是同步增长，应合并为单个 `Vec<u8>` 或 `Vec<u64>`，按 stride 编排字段为 SoA，并封装安全的访问器。
-- niche 优化：利用 Rust 枚举和 `Option` 已有的 niche 拟合，或手动实现 niche。
-- 位向量可能是负优化。顺序访问、带宽瓶颈时可做 `bitvec` 优化，否则不优化。
-
-## 减少分配
-
-- 循环内复用：临时缓冲区通过 `.clear()` 重置以保留容量。
-- 跨生命周期复用：评估将分配从局部作用域提升到外层结构或调用者。
-  - 禁止返回不必要的堆分配容器，例如 `Vec<T>`、`String`、`Box<dyn Error>`。
-  - 优先接受 `&mut [T]`、`&mut impl Write` 等参数，返回 `impl Iterator<Item = T>` 或提供 `visit`。
-
-## 激进 `#[inline(always)]`
-
-- 跨函数分析能获得性能收益的函数都应标注。即存在某个前置条件，满足后函数内的panic检查变成死代码。
-- llvm内联经过多层转发的函数容易失败，这类函数需适当标注。
-
-## 4. 减少 Indirection
-
-- 当内联（嵌入）字段既能消除一次指针跳转，又不会显著增大所在结构体体积时，务必内联。
-- 若两者冲突，应追求帕累托最优：没有多余的跳转，且没有无谓的体积膨胀。通过性能剖面指导最终决策。
-- 当现有抽象无法满足紧凑和零间接的要求时，可能需要手动实现自定义 DST fat pointer。
-  - 不建议手写 thin pointer + pointee header 存储长度。
-- 对于树或嵌套结构，如果访问模式极其规律，如先序遍历，应优先使用无指针的序列表示：
-  - balanced parentheses 序列
-  - 基于 S-Expression 的扁平化序列
-
-# 开发工作流
-
-保持代码无 clippy 警告。不管是不是这次改动引入的，只要有就清理掉。
-
-### 1. 初始化仓库并实现 v1
-
-- 一开始就要考虑：系统边界、端到端正向路径、错误模型。
-- 尽早拆分 crate。最小示例：每个 crate 包含一个 `lib.rs`，几十到小几百行代码。更长代码需要进一步拆分为模块。
-- 设计类型，用伪代码起草定义。要求：
-  - 尽可能 newtype。例如：`User(u32)`、`Email(Box<str>)`。
-  - 名称不要带 `Id` 后缀。
-  - 使用上述可见性规则。
-  - 为热点类型设计高效内存布局。
-- 交付物：需求文档（包含用例和测试用例）、项目骨架、类型系统。
-
-### 2. 实现一个特性
-
-- 不破坏组织与分层。将新代码放到正确位置，或创建新模块。
-
-### 3. 重构现有代码
-
-#### 原则
-
-- 重构的目标是让代码更易于推理。
-- 避免只拆分大函数为小函数，却不减少每个单元必须依赖的前置条件。这样可能导致控制流更加分散，我们认为是不好的。
-  - [push ifs up and fors down](https://matklad.github.io/2023/11/15/push-ifs-up-and-fors-down.html)
-- 为简化推理而有意改变行为，是可以接受的。
-- 优先选择能处理复杂度的重构：
-  - 当约定足够时，不引入配置。
-  - 让行为更数据驱动、声明式，例如使用表、枚举、宏。
-  - 设计宏的时候，如果可能被惰性、有条件或多次求值，设计成闭包语法 `|| ...` 而非普通表达式 `expr`。
-- 暴露有效状态转换，而不是过宽的 mutable surface (e.g. unrestricted setter)。
-
-#### 步骤
-
-- 研究基线，理解当前行为。
-- 重新表述并确认现有业务语义是否仍然必要。如果需求已过时，可以改变行为。
-- 确保重构彻底：删除死代码，检查是否存在绕过重构后的代码的路径。禁止留 wrapper 或 re-export。
-- 死代码标准：clippy警告的死代码，另外还有死 `pub` 函数。除非项目另有说明，否则假设 workspace 的内部 crate 不承诺 API 稳定，死 `pub` 函数可以放心删除。
-
-### 4. Review 代码
-
-- 特定情形（或普遍情形下）性能退化，以及 unsafe 安全问题优先级较高
-- API易用性、模块、命名有关改进其次。不能忽略这些改进！
-- **不追求强异常安全**。破损不变量不穿透到 unsafe 即可
+- 默认追求稳态零堆分配，尤其是高频调用和循环路径。
+- 在 API 设计阶段考虑存储的归属、预分配和跨调用复用，避免隐式分配与不必要的复制。
+- 对无法消除的稳态分配，明确其必要性。

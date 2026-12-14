@@ -1,6 +1,6 @@
 ---
 name: reusable-code
-description: Reusable and maintable code. use these instructions when starting a brand new project (coding project or code2art/3d/music/...), or answering the user's request to "clean up" code or refactor project structure.
+description: Reusable and maintable code. use these instructions when starting a brand new project (coding project or code2design/art/3d/music/...), or answering the user's request to "clean up" code or refactor project structure.
 ---
 
 following rules are intended for reusable, usually git checked-in code. feel free to write throw-away scripts in terminal or temp dir.
@@ -15,7 +15,7 @@ building & coding
 
 efficiency & document
 
-1. slightly discourage python usage for all git check-in code.
+1. slightly discourage python usage overall, especially projects with no other ppl collaborating on.
 2. discourage CPython for any computation intensive work.
 3. discourage the use of following AI common word in documents: only, explicit, deliberate, byte-identical
 

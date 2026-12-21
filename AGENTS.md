@@ -12,6 +12,7 @@ use recycle bin to delete files. I may clear it after you deleted.
 - Prefer Rust for utilities.
 - No test for statically ensured behavior.
 - Prefer using existing library.
+- Profile representative workloads before optimizing and verify changes with a second profile. Inspect call stacks and thread waits for latency issues. Use custom timing markers to correlate events, not as the sole evidence for a bottleneck.
 
 ## Windows Computer Use
 

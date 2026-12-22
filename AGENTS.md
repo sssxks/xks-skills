@@ -12,12 +12,14 @@ use recycle bin to delete files. I may clear it after you deleted.
 - Prefer Rust for utilities.
 - No test for statically ensured behavior.
 - Prefer using existing library.
-- Profile representative workloads before optimizing and verify changes with a second profile. Inspect call stacks and thread waits for latency issues. Use custom timing markers to correlate events, not as the sole evidence for a bottleneck.
+- Profile before optimizing and verify changes with a second profile. NEVER REPORT only timing results for your optimization. ALWAYS report profile results to me.
 
 ## Windows Computer Use
 
 Note: following is windows only or needs wsl-windows interop.
-- Preferred way: `uv run --with pywinauto python -X utf8`, and browse mcp for brave browser.
+- Prefer `uv run --with pywinauto python -X utf8` for native Windows UI.
+- Use Browse MCP first for live website behavior and browser workflows in Brave. When given a page URL, open that exact page and try the relevant interactions. For data integrations, inspect the requests and responses triggered by the UI, including query parameters, pagination and detail views.
+- Before concluding that a website lacks a feature, check the live page. If Browse MCP is unavailable or blocked, explain the specific limitation and use the best available fallback.
 - If `pywinauto` doesn't work, try other methods.
 - If I attach a screenshot of a window, treat it as a hint to operate that window — via computer use or other methods.
 - permitted without asking to use existing profile and cookies in my brave browser.

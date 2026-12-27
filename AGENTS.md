@@ -12,7 +12,7 @@ use recycle bin to delete files. I may clear it after you deleted.
 - Prefer Rust for utilities.
 - No test for statically ensured behavior.
 - Prefer using existing library.
-- Profile before optimizing and verify changes with a second profile. NEVER REPORT only timing results for your optimization. ALWAYS report profile results to me.
+- use profiling to locate bottleneck and verify improvement. NEVER report only timing results for your optimization. ALWAYS report profile results to me.
 
 ## Windows Computer Use
 

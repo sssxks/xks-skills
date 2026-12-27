@@ -4,6 +4,7 @@ rust 代码风格附属文件，主要用于我自己的rust项目中。这些�
   - 其实这类对象看定义：他们 defined by identity，那自然不需要带 Id。如果是被字段定义，那自然也不应该带。
 - Rustdoc 都要写，包括 private items。
 - 大量使用宏。声明宏、过程宏。过程宏直接上 syn + quote，不要手写命令式代码。
+- `lib.rs` 不 `pub mod`, 只 re-export.
 
 ## 路径
 

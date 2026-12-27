@@ -12,7 +12,7 @@ description: Use when building an functional GUI, e.g. dashboard, editor, ...
 - Significantly debloat your visual.
 - Cut filler copy, captions, and non-interactive chrome. 
 - Minimize borders and separators; rely on spacing and alignment first.
-- Move optional explanations into help available on hover and keyboard focus. Keep essential instructions and consequences visible where the user acts.
+- Move optional explanations into help available on hover and keyboard focus. Instructions and consequences visible **where user acts**.
 - Use recognizable icons for frequent actions. Give icon-only controls accessible names and short tooltips. Check that the page heading still identifies the subject when navigation collapses to icons.
 - *"Does the user actually need this?"*.
 

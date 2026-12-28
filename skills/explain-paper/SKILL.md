@@ -75,6 +75,12 @@ We still have both subtrees. Why does the contract have to
 
 Bind `bind-children` to execution of the pattern match on the current tree. Bind `repeat-match` to evaluating the contract on that same input. Let the reader move the abstraction boundary and see which match disappears. The names above illustrate a binding convention. Use semantic identifiers appropriate to the subject.
 
+### Render code and diagrams
+
+- Give every code example a language and syntax highlighting, including pseudocode, embedded DSLs, editors, and generated code shown to the reader. Use a suitable grammar or extend a close one. Keep the text selectable and copyable. Preserve indentation and exact source text. Layer interaction cues and the current execution highlight over syntax colors so all three remain legible.
+- Replace ASCII art in the enriched article with responsive, semantic HTML or inline SVG. Use lists or tables for structured comparisons and real diagrams for trees, control flow, pipelines, and timelines. Preserve labels, direction, grouping, branch conditions, return edges, and reading order. Give each diagram an accessible description. Retain source code, grammar productions, and literal output when the characters themselves matter.
+- Reuse the engine's view or data when the figure represents an interactive state. Where a diagram and a passage describe the same operation, bind them to the same action. Keep the untouched Markdown as the original record.
+
 ## 4. Make the story and the engine feel like one explanation
 
 - On desktop, put the continuous article on the left and a sticky visualizer on the right. Let the reader set the pace. The main path requires no clicks. On narrow screens, open the relevant view next to the passage or expand it in place and restore the reading position on close.
@@ -86,7 +92,7 @@ Bind `bind-children` to execution of the pattern match on the current tree. Bind
 
 ## 5. Check the reading experience and deliver
 
-Open the result in a browser. Start with no prior knowledge of the interface. Check the first screen for missing context. Scroll through the central argument without clicking, then go backward. Activate an inline control, try a new input, and resume the story. Check a direct link and the narrow-screen return path. Fix any mismatch between text, highlighted objects, and computed state.
+Open the result in a browser. Start with no prior knowledge of the interface. Check the first screen for missing context. Scroll through the central argument without clicking, then go backward. Activate an inline control, try a new input, and resume the story. Check a direct link and the narrow-screen return path. Check that a highlighted expression still activates its action and copies as plain code. Inspect diagrams at narrow widths for clipped labels and lost connections. Fix any mismatch between text, highlighted objects, and computed state.
 
 Deliver a working entry point and links to the original Markdown, enriched Markdown, and engine. Suggest one specific experiment. Say what runs live, what is simulated or recorded, and any material limits. Include local start instructions if needed.
 

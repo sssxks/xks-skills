@@ -1,69 +1,135 @@
 ---
 name: explain-paper
-description: Explain a research paper through a worked example, especially when building an interactive paper walkthrough or turning an existing explanation into a synchronized article and visualizer. 讲解论文、制作交互式论文导读、把已有讲稿做成可操作的图解。
+description: Build an explorable explanation from a paper, article, codebase, dataset, prior answer, or standalone question. Use when asked to make an explanation interactive or when explicitly invoked. Write the full answer in isolation, build a working engine, then connect the prose to it.
 ---
 
-把这篇论文讲给一个聪明、好奇、愿意动手试一下的人听。读完以后，他应该能拿一个你没讲过的输入，先猜会发生什么，再自己去验证。
+# Build an explorable explanation
 
-显式调用 `$explain-paper` 或要求交互导读时，默认交付可以直接打开的双栏网页。如果用户只想在聊天里听你介绍论文，直接讲，沿用下面的讲法。用户指定的形式优先。
+Default delivery is a runnable web page in the reader's language. The reader can understand the whole argument just by scrolling. At any point they can take over the same model the author is using, try an idea, and return to the argument.
 
-## 先把论文读懂
+Follow the phases in order. Keep the original answer, model, and annotated story independently editable. Use the following defaults in a new project. In an existing project, map these roles to its conventions.
 
-读原文。找到作者要解决的具体问题、最能说明这个问题的例子，以及真正改变了结果的那一步。追到相应的定义、算法、图或实现。读者已经熟悉哪些东西？哪些符号是作者自己发明的？
-
-如果用户给了他喜欢的讲稿、文章或前一轮回答，把它当正文用。保留叙述顺序、语气、提问、代码和中间推导。缺了前提就地补上，发现错误就对照原文修正。别把一篇好好的讲解重新压缩成一组标题和结论。
-
-## 怎么讲
-
-想象你刚读到一个很有意思的设计，正在给旁边的同事讲，手边有一块白板。
-
-- 先让读者认识例子里的东西。给出必要的数据类型、输入、代码或实验设置。第一次出现的符号，让读者能在具体例子里指认它。
-- 让熟悉的做法先跑一遍。等读者自己也能看出哪里麻烦了，再问那个问题。别提前把答案写在标题里。
-- 保留原来的输入，只改论文提出的那一步。把变化推演出来。读者刚刚看见的现象，正好可以用来解释接下来引入的术语和公式。
-- 继续追问一个有意思的反事实。去掉某个条件会怎样？换一条路径呢？最好能让读者在看到答案之前，已经有能力猜一下。
-- 讲清楚论文究竟得到了什么。证明里哪个前提在哪一步用到了？实验纵轴量的是什么？在关键处附章节、图号或页码。联系用户的项目时，把你的设计想法和作者已经做过的事分开。
-
-把篇幅花在最难想通的地方。上面是讲法，不是每篇文章都得套用的目录。
-
-## 交互版先做引擎
-
-按 `build-visualization` 选择真实实现或简化模型。优先接入论文的实现，尤其是本地已有的编译器、求解器、库和数据。先让一个例子从输入跑到结果，再围绕它写讲解。
-
-问自己，读者最想亲手改的是什么？改完以后，什么东西应该跟着变？
-
-- 算法可以单步执行，推导可以代入具体对象，数据论文可以从数据重算图里的量。选能揭示论文核心机制的操作。只有汇总数据时，保留原来的统计粒度。
-- 模型负责产生状态、中间步骤和结果。视图把这些东西画出来。讲稿可以指定输入、调用操作、定位步骤、改变观察角度。讲稿和读者操作同一个模型。换一个讲稿没列过的输入也要能工作。
-- 需要简化时，保留正要解释的因果关系。就地标明教学模拟、预先计算的真实结果和实时运行的区别。允许自由编辑时，旧图和旧结果不能冒充新程序的执行结果。
-
-## 让人像读文章一样使用它
-
-桌面默认左边是连续正文，右边是随阅读变化、停留在视口内的 visualizer。用户应当可以从头读到尾，一个按钮都不用点。
-
-- **按段落联动。** 读到输入就画输入，读到分支就走那条路径，读到公式就标出每一项对应的对象。往回滚动也能准确回到当时的状态。用正文中的语义位置定位，避免依赖固定滚动距离。
-- **正文就是操作入口。** 把关键代码行、短语、公式里的项或表格单元做成能点的链接。点一下就在原地演示，标出当前对应的文字和图中对象。支线实验可以留给读者主动点开。
-- **保持连续。** 同一个对象在推导前后保留名字、颜色和位置线索。用动画解释它怎样拆开、移动、合并或消失。让读者看得出什么没变。
-- **随时能接手。** 读者能直接改输入、拖动对象、单步或回放。点击优先于自动跟随，避免滚动回调立刻覆盖操作。支持固定实验和恢复跟随，保留阅读位置。
-- **按需要露出复杂度。** 读者刚认识数据结构时，别让他同时面对求解器日志和一排尚未解释的参数。窄屏可以从正文原地展开图，收起后继续读。
-
-把讲稿、模型和绘图分开维护。交付前亲自走一遍最关键的阅读路径，再从中间接手，改一个输入，观察结果，回到原文。检查第一次打开时，读者是否已经拿到了看懂第一幅图所需的上下文。
-
-## 一个尺度参考
-
-讲 Coma 时，先把下面的定义给读者看。
-
-```ocaml
-type tree = Node tree elt tree | Empty
-
-let removeRoot t =
-  match t with
-  | Node l _ r -> mergeTree l r
-  | Empty      -> fail
+```text
+explanation.md    Original answer, kept unchanged
+engine/           Model or adapter to the real implementation
+interactive.md    Full article with inline interaction anchors
+bindings          Anchor IDs mapped to engine operations and visual focus
+view              Renderer and reader controls
+index.html        Entry point
 ```
 
-“比如右边这棵树，根上存着 7。我们把左右子树分别叫作 l 和 r，整棵树就可以写成 Node l 7 r。现在再看 Node l _ r，中间那个下划线恰好把我们想删掉的东西丢掉了。”
+## 1. Get the answer a reader would have received in chat
 
-读到这里，图里还留着 l 和 r。接着把传统契约写出来。让同一棵树在契约里再拆一遍。
+Unless the reader has already selected the text to preserve, **first spawn a fresh writing subagent with no inherited conversation or project brief.** Give it the reader's actual question, the relevant material or access to it, the requested language, and any known background or writing preferences. Strip downstream production requests from the question. Do not pass this skill, the parent task, layout constraints, interaction ideas, output dimensions, or even a hint about what will happen to the answer later.
 
-“我们明明已经拿到 l 和 r 了，为什么还要在 specification 里再做一次 match？”
+Use this prompt, filling in only the applicable fields. For a paper without a specific question, use “Introduce this paper to me. What problem were the authors trying to solve, and how does their idea work?” For a standalone question, ask it directly.
 
-这时候再让读者把抽象边界拖进 Node 分支。他知道自己在改什么，也知道应该看哪里。
+```text
+{reader's question}
+{source material or paths, if any}
+{reader background and language, if known}
+
+Explain it to me as you would to a curious colleague. Assume I know only
+the background stated above. Take the time you need to make the hard part
+clear. Walk me through a concrete example. Introduce the objects, notation
+and setup I need before you use them. Show the steps that make the result
+make sense. Keep useful code, equations and intermediate reasoning in the
+answer. If I supplied a source, read it and point me to the relevant parts.
+Return the complete answer in Markdown.
+```
+
+Wait for the answer. Save it unchanged as `explanation.md`. Read it as a learner and check important claims against the source. Keep corrections for the annotated edition. Do not start designing or coding while the writer is working. If the draft skips a prerequisite, ask the same writer for the missing explanation while keeping its context isolated. Save the completed draft before proceeding.
+
+- If the reader already selected a particular explanation to transform, that text is the draft. Preserve it verbatim and skip regeneration.
+- If isolated delegation is unavailable, write and save the full standalone answer yourself before planning the implementation. State which fallback you used in the handoff.
+- If the user explicitly requests a text-only answer, deliver the explanation and stop here.
+
+## 2. Build the engine first
+
+**The first implementation task is the working simulation, computation, or data explorer.** Read the draft for the question a reader will want to investigate. Pick a concrete input, the operation that matters, and the consequence the reader should be able to inspect. Get that path working independently of the article.
+
+### Visualization requirements
+
+1. Choose a real implementation or a simplified model. Use an existing JS/TS implementation directly when possible. Consider WebAssembly for portable native code. Otherwise run the real tool behind a small backend in the preferred language. For a teaching model, a disposable implementation, or hardware constraints such as GPU availability, prefer TypeScript or Rust/Wasm in the browser.
+2. Separate the model from storytelling. The engine takes inputs and operations and produces states, intermediate steps, and results. The renderer draws those states. A story may prescribe inputs, operations, and where to look. Never encode a conclusion or a sequence of expected outputs as the engine.
+3. Support exploration beyond the scripted examples. If no story was supplied, design a useful starting state and give the reader room to change it. Include a way to inspect what changed and reset. A reader should be able to try an input or combination the author never mentioned.
+4. Apply the interface requirements included below. Keep the engine, renderer, narrative, and bindings in separate modules. Avoid a single HTML or TSX file unless requested.
+5. Preserve the mechanism that explains the result. For an algorithm, expose intermediate state. For a derivation, let readers substitute values or change an assumption. For empirical work, recompute from available data at its actual granularity. For qualitative material, let readers follow claims to evidence, compare cases, or inspect relationships. Do not invent numerical behavior.
+6. Identify live execution, recorded results, and teaching models where the distinction matters. Key recordings to their actual inputs. Invalidate stale results when inputs change. If a free-form editor exceeds the model's scope, clearly separate its output from the illustrated example.
+
+Before editing the prose, run the draft's example and change one meaningful input outside the script. Inspect the intermediate state and result. If the difference is invisible, improve the engine or its visual representation first.
+
+## 3. Annotate the original Markdown
+
+Copy `explanation.md` to `interactive.md`. Edit that copy in place. Keep the original voice, order, questions, examples, setup, code, equations, and intermediate derivations. Correct mistakes and supply missing prerequisites locally. Trim UI clutter, never the explanation to fit a viewport. A reader with the interactive elements disabled should still get a complete answer.
+
+Pick specific moments where seeing a change helps. Turn the relevant phrases, code lines, equation terms, or table cells into inline controls. Put semantic anchors in the Markdown and keep their actions in a separate binding module. A build step may generate the annotated copy, provided the copy is inspectable and is the source the page actually renders.
+
+For example, after defining a tree and showing the code for removing its root, a sentence might read like this in the annotated source.
+
+```md
+Look at [Node l _ r](#bind-children). The underscore drops the root value.
+We still have both subtrees. Why does the contract have to
+[match the same tree again](#repeat-match)?
+```
+
+Bind `bind-children` to execution of the pattern match on the current tree. Bind `repeat-match` to evaluating the contract on that same input. Let the reader move the abstraction boundary and see which match disappears. The names above illustrate a binding convention. Use semantic identifiers appropriate to the subject.
+
+## 4. Make the story and the engine feel like one explanation
+
+- On desktop, put the continuous article on the left and a sticky visualizer on the right. Let the reader set the pace. The main path requires no clicks. On narrow screens, open the relevant view next to the passage or expand it in place and restore the reading position on close.
+- Drive the engine through the same operations available to the reader. For each anchor, specify the relevant input or checkpoint, operation, observation point, and visual focus. Reconstruct the correct state when entering midway, scrolling backward, or following a deep link. Avoid fixed scroll offsets and dependencies on having played earlier animations.
+- Synchronize at the level of an idea or a line of code. When the text introduces a type, show an instance. When it binds a variable, highlight the corresponding object. When it changes an assumption, keep the example fixed so the consequence is visible.
+- Preserve object identity across steps through stable names, color, and spatial cues. Use motion to show how an object moves, splits, merges, or disappears. Highlight the active passage and the corresponding object together. During playback, point back to the operation being executed.
+- Make side experiments opt-in. An explicit click or edit takes precedence over pending scroll events. Keep the reader's input across compatible steps. Allow pinning, free exploration, and resuming at the current passage without losing the reading position.
+- Reveal controls when the article has explained what they affect. Keep raw traces, advanced settings, and diagnostics available on demand. Avoid an unrelated playground alongside a paragraph or a separate sequence of slides replacing the article.
+
+## 5. Check the reading experience and deliver
+
+Open the result in a browser. Start with no prior knowledge of the interface. Check the first screen for missing context. Scroll through the central argument without clicking, then go backward. Activate an inline control, try a new input, and resume the story. Check a direct link and the narrow-screen return path. Fix any mismatch between text, highlighted objects, and computed state.
+
+Deliver a working entry point and links to the original Markdown, enriched Markdown, and engine. Suggest one specific experiment. Say what runs live, what is simulated or recorded, and any material limits. Include local start instructions if needed.
+
+## Interface requirements
+
+These apply to the controls and visualizer. Preserve the long-form article.
+
+### Consistency & Polish
+- Enforce consistent design tokens across the entire UI.
+- Adapt interactions to input modalities (touch vs. pointer/mouse).
+- Style third-party components and browser defaults (scrollbars, inputs, tooltips—avoid raw `title` attributes) or supply your own. Avoid the native browser dropdown look.
+
+### Less is More
+- Significantly debloat your visual.
+- Cut filler copy, captions, and non-interactive chrome.
+- Minimize borders and separators; rely on spacing and alignment first.
+- Move optional explanations into help available on hover and keyboard focus. Instructions and consequences visible **where user acts**.
+- Use recognizable icons for frequent actions. Give icon-only controls accessible names and short tooltips. Check that the page heading still identifies the subject when navigation collapses to icons.
+- *"Does the user actually need this?"*.
+
+### Avoid AI Vibe
+- No box-in-box. Think about how to convey UI hierarchy.
+- No `·` separators. Good for CLI/TUI, bad for GUI.
+- For repeated items people scan or compare, use one continuous list with aligned columns and subtle row separators. Reserve individual cards for content that benefits from a distinct visual focus.
+- Ensure readable font sizes and text contrast.
+
+### Keep actions close to their context
+- Edit simple values in place. Anchor a short picker to its trigger. When one item owns several entries, open a detail pane beside the list and highlight the owning row. Keep the list position stable.
+- Put risk guidance at the relevant action. Let people dismiss reversible notices directly. For transient network failures, show the specific cause once and keep one clear retry path. Only claim there are no matches when the search is complete.
+- In continuous lists, omit pagination, cache diagnostics and footer counts unless they support a user decision.
+
+### Performance & Craft
+- Share layout measurements between skeletons and loaded content. Keep navigation mounted during tab transitions, animate only the changing content and respect reduced motion. Check for icon flashes on a warm return.
+- Keep short tags and action groups together at narrow widths. Allow local horizontal scrolling when wrapping would break alignment. Keep primary actions reachable and long instructions readable.
+- Check the actual hit area separately from the glyph. At window edges, extend targets to the edge where safe. Inspect hover, focus and selection at multiple display scales.
+- When a shared control looks wrong, check its other consumers and fix shared defaults where appropriate. Compare rendered screens side by side, including long translations and open detail panes.
+- Eliminate layout shifts and make loading smooth.
+- Target 5ms budget (>120Hz with headroom) for animation & high freq interactions (e.g. dragging, panning, zooming, typing text, etc.). no dropped or partially rendered frames.
+- Reference: https://github.com/vercel-labs/web-interface-guidelines
+
+### Backend & Data Modeling
+- Visualize and structure UI state the same way it is modeled in the backend:
+  - Model API contracts with Algebraic Data Types (ADTs) — plain structured data isn't enough.
+  - Refactor cleanly across all layers; skip backwards-compatibility shims unless requested.
+  - Note: Faithful modeling does not mean lazily dumping raw fields into a table.
+- Never hardcode visualizations, data analysis, conclusions, or limitations.

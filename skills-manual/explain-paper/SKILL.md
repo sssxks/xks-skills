@@ -13,17 +13,19 @@ Unless the reader has already selected the text to preserve, **first spawn a fre
 
 The prompt could be simple: "Introduce this paper to me." For a standalone question, ask it directly. You can also include the reader's known background, etc. Do not pass this skill, constraints, or even a hint about what will happen to the answer later.
 
-If delegation is unavailable, write and save the full answer yourself before planning the implementation.
+recommended way: codex exec with 6.3 astra medium in an randomized directory outside the repo. do not let your subagent spot the skill file.
+
+do not attempt to write the explaination by yourself, since you are already reading this. if delegation not possible, ask the user for text input.
 
 ## 2. Build the engine
 
-**Build a simulation engine/visualizer first.** Get that path working independently of the article.
+**Build a simulation engine/visualizer/code editor first.** Get that path working independently of the article. I AM ASKING FOR AN WORK ENGINE. Browser-only delivery is not a reason to replace working research software.
 
 1. Decide: real thing vs. simplified model.
-    - Real thing: if the thing is already in js/ts, use it directly. wasm is also a sweet spot. Otherwise, write a backend in a preferred language.
-    - Simplified model: constraint (e.g. GPU, etc.), or a throwaway model. Implement in ts/rust-wasm; prefer no backend, because you are already going to build your own implementation.
+    - Real thing: find the original artifact. instrumentation if needed. 
+    - Simplified model: constraint (e.g. real hardware, GPU, etc.). Implement in ts/rust-wasm. NOT CRAPPY DEMO. SOILD reproduction.
 2. Separate the model from storytelling and support exploration beyond the scripted examples. No hard code. What counts as "hard code" is intrinsically vague, because when visualizing a paper/blog, you need scripts to tell the story; separate scripts for the storyline from gameplay code.
-3. Use a good project structure; do not use a single HTML/tsx file if not asked.
+3. Use a good project structure; do not use a single HTML/tsx file if not asked. proper web backend is often needed.
 4. Annotate the original Markdown. It could look like this:
 
     ```md
@@ -35,6 +37,7 @@ If delegation is unavailable, write and save the full answer yourself before pla
     - Polish: code syntax highlighting. Replace ASCII art in the enriched article with HTML or SVG.
 5. Do not make the article and the visualization feel like two worlds. The story should guide exploration (e.g. highlighting) in the engine.
 6. Put the article on the left and a sticky visualizer on the right. Let the reader set the pace.
+7. reuse existing library and effort freely. you are required to build the engine from scratch.
 
 ## Interface requirements
 

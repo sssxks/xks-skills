@@ -9,11 +9,11 @@ Default delivery is a runnable web page in the reader's language. The reader can
 
 ## 1. Get the answer a reader would have received in chat
 
-Unless the reader has already selected the text to preserve, **first spawn a fresh writing subagent with no inherited conversation or project brief.** This is to ensure the text is natural, human-readable, uncompressed, with no deliberate prose, and as plain as possible.
+Unless the reader has already selected the text to preserve, **first spawn a fresh writing subagent with no inherited conversation or project brief.** This is to ensure the text is natural, human-readable, detailed and uncompressed, with no deliberate prose at all, and as plain as possible.
 
 The prompt could be simple: "Introduce this paper to me." For a standalone question, ask it directly. You can also include the reader's known background, etc. Do not pass this skill, constraints, or even a hint about what will happen to the answer later.
 
-recommended way: codex exec with 6.3 astra medium in an randomized directory outside the repo. do not let your subagent spot the skill file.
+recommended way: codex exec with 6.3 astra medium in an randomized directory outside the repo. do not let your subagent spot this skill file.
 
 do not attempt to write the explaination by yourself, since you are already reading this. if delegation not possible, ask the user for text input.
 

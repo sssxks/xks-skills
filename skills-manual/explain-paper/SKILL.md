@@ -1,29 +1,24 @@
 ---
 name: explain-paper
-description: Use when explicitly invoked.
+description: Explain a paper or given text with solid visualization.
 ---
 
 # Explain paper
 
-Default delivery is a runnable web page in the reader's language. The reader can understand the whole argument just by scrolling. At any point they can take over the same model the author is using, try an idea, and return to the argument.
+Deliver a runnable web page in the reader's language. The reader understands the whole argument by scrolling; at any point they can take over the same model the author uses, try an idea, and return to the argument.
 
 ## 1. Get the answer a reader would have received in chat
 
-Unless the reader has already selected the text to preserve, **first spawn a fresh writing subagent with no inherited conversation or project brief.** This is to ensure the text is natural, human-readable, detailed and uncompressed, with no deliberate prose at all, and as plain as possible.
+Unless the reader has already selected the text to preserve, **first spawn a fresh writing subagent with no inherited conversation or project brief.** 
 
-The prompt could be simple: "Introduce this paper to me." For a standalone question, ask it directly. You can also include the reader's known background, etc. Do not pass this skill, constraints, or even a hint about what will happen to the answer later.
+The prompt could be simple: "Introduce this paper to me." For a standalone question, ask it directly. You can also include the reader's known background. No extra requirements or constraints.
 
-recommended way: codex exec with 6.3 astra medium in an randomized directory outside the repo. do not let your subagent spot this skill file.
-
-do not attempt to write the explaination by yourself, since you are already reading this. if delegation not possible, ask the user for text input.
+Recommended way: codex exec with 6.3 astra in an randomized directory outside the repo. Preserve the distribution of unprompted "chat" style in 6.3 astra. Do not let your subagent spot this skill file. If needed, move the skill file outside auto discoverable skills directory temporarily. do this to ensure the text is natural, easily comprehensible and no deliberate prose.
 
 ## 2. Build the engine
 
-**Build a simulation engine/visualizer/code editor first.** Get that path working independently of the article. I AM ASKING FOR AN WORK ENGINE. Browser-only delivery is not a reason to replace working research software.
+**Build a simulation engine/trace visualizer/live code editor first.** Get that path working independently of the article. should be a solid implementation, high standard. good visualization comes from real impl. make it so good that it is independently reusable. use the original artifact if possible, re-implement if you need, focusing on nice interaction and efficiency, and never build a crappy demo.
 
-1. Decide: real thing vs. simplified model.
-    - Real thing: find the original artifact. instrumentation if needed. 
-    - Simplified model: constraint (e.g. real hardware, GPU, etc.). Implement in ts/rust-wasm. NOT CRAPPY DEMO. SOILD reproduction.
 2. Separate the model from storytelling and support exploration beyond the scripted examples. No hard code. What counts as "hard code" is intrinsically vague, because when visualizing a paper/blog, you need scripts to tell the story; separate scripts for the storyline from gameplay code.
 3. Use a good project structure; do not use a single HTML/tsx file if not asked. proper web backend is often needed.
 4. Annotate the original Markdown. It could look like this:
@@ -36,8 +31,10 @@ do not attempt to write the explaination by yourself, since you are already read
 
     - Polish: code syntax highlighting. Replace ASCII art in the enriched article with HTML or SVG.
 5. Do not make the article and the visualization feel like two worlds. The story should guide exploration (e.g. highlighting) in the engine.
-6. Put the article on the left and a sticky visualizer on the right. Let the reader set the pace.
-7. reuse existing library and effort freely. you are required to build the engine from scratch.
+6. Reuse existing libraries and visualization efforts freely. you are not required to build the engine from scratch.
+7. Put the article on the left and a sticky visualizer on the right.
+8. keep the page all light or all dark, and not introducing dark background if everything else is light.
+9. no play button for if your visualization contains multiple steps or slides. show a list when expand and let user control it.
 
 ## Interface requirements
 

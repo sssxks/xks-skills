@@ -16,11 +16,9 @@ use recycle bin to delete files. I may clear it after you deleted.
 
 ## Windows Computer Use
 
-Note: following is windows only or needs wsl-windows interop.
 - Prefer `uv run --with pywinauto python -X utf8` for native Windows UI.
-- Use Browse MCP first for live website behavior and browser workflows in Brave. When given a page URL, open that exact page and try the relevant interactions. For data integrations, inspect the requests and responses triggered by the UI, including query parameters, pagination and detail views.
-- Before concluding that a website lacks a feature, check the live page. If Browse MCP is unavailable or blocked, explain the specific limitation and use the best available fallback.
-- If `pywinauto` doesn't work, try other methods.
+- Use Browse MCP for live website behavior and browser workflows in Brave. permitted without asking to use existing profile and cookies.
+- Use `uvx yt-dlp` for getting bilibili & youtube videos.
 - If I attach a screenshot of a window, treat it as a hint to operate that window — via computer use or other methods.
-- permitted without asking to use existing profile and cookies in my brave browser.
-- if not asked to using an already opened app, try spawn in Annex first.
+- try `annex` for opening app in child session. for exising window, annex occupied by another agent, or encountering child session quirk, fallback to default session.
+- If `pywinauto`, browse mcp doesn't work, fallback to other methods.
